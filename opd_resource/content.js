@@ -1183,45 +1183,51 @@ async function run(settings, opd_system_settings){
             column_object[index].addEventListener("dom-ready", function(){
                 //Electron 外部URLオープン動作
                 this.executeJavaScript(`
-                    const originalOpen = window.open.bind(window);
-                    window.open = function(url, target, windowFeatures) {
-                        try {
-                            const parsedUrl = new URL(url, location.href);
-                            //SSO認証などで認可されたドメインのポップアップを許可する
-                            //処理重複を避けるため、ログイン系ページの判定はメインプロセス側で制御している
-                            const authDomains = ['accounts.google.com', 'accounts.youtube.com', 'appleid.apple.com'];
-                            if (parsedUrl.protocol === 'https:' && authDomains.includes(parsedUrl.host)) {
-                                return originalOpen(url, target, windowFeatures);
+                    (()=>{
+                        const is_new_client = Object.keys(document.querySelector('html').dataset).some(key=>['appEnv', 'appVersion'].includes(key));
+                        const originalOpen = window.open.bind(window);
+                        window.open = function(url, target, windowFeatures) {
+                            try {
+                                const parsedUrl = new URL(url, location.href);
+                                //SSO認証などで認可されたドメインのポップアップを許可する
+                                //処理重複を避けるため、ログイン系ページの判定はメインプロセス側で制御している
+                                const authDomains = ['accounts.google.com', 'accounts.youtube.com', 'appleid.apple.com'];
+                                if (parsedUrl.protocol === 'https:' && authDomains.includes(parsedUrl.host)) {
+                                    return originalOpen(url, target, windowFeatures);
+                                }
+                                //その他の一般的なリンクはデフォルトブラウザで開くようにする
+                                if (location.host !== parsedUrl.host && (!target || target === '_blank')) {
+                                    opd_system.open_default_browser(parsedUrl.href);
+                                }
+                            } catch (e) {}
+                        };
+                        document.addEventListener('click', (event) => {
+                            const target = event.target.closest('a');
+                            const misskey_img_link_filter = target?.querySelector("canvas[title]") == undefined;
+                            if(target && target.href && misskey_img_link_filter){
+                                if(is_new_client && location.host == new URL(target.href).host) return;
+                                event.preventDefault();
+                                if(location.host != new URL(target.href).host){
+                                    opd_system.open_default_browser(target.href);
+                                }
                             }
-                            //その他の一般的なリンクはデフォルトブラウザで開くようにする
-                            if (location.host !== parsedUrl.host && (!target || target === '_blank')) {
-                                opd_system.open_default_browser(parsedUrl.href);
+                        });
+                        document.addEventListener('auxclick', (event) => {
+                            // 中クリックのみ処理する
+                            if (event.button !== 1) return;
+
+                            const target = event.target.closest('a');
+                            const misskey_img_link_filter = target?.querySelector("canvas[title]") == undefined;
+                            if(target && target.href && misskey_img_link_filter){
+                                if(is_new_client && location.host == new URL(target.href).host) return;
+                                event.preventDefault();
+                                if(location.host != new URL(target.href).host){
+                                    opd_system.open_default_browser(target.href);
+                                }
                             }
-                        } catch (e) {}
-                    };
-                    document.addEventListener('click', (event) => {
-                        const target = event.target.closest('a');
-                        const misskey_img_link_filter = target?.querySelector("canvas[title]") == undefined;
-                        if(target && target.href && misskey_img_link_filter){
-                            event.preventDefault();
-                            if(location.host != new URL(target.href).host){
-                                opd_system.open_default_browser(target.href);
-                            }
-                        }
-                    });
-                    document.addEventListener('auxclick', (event) => {
-                        // 中クリックのみ処理する
-                        if (event.button !== 1) return;
-                        
-                        const target = event.target.closest('a');
-                        const misskey_img_link_filter = target?.querySelector("canvas[title]") == undefined;
-                        if(target && target.href && misskey_img_link_filter){
-                            event.preventDefault();
-                            if(location.host != new URL(target.href).host){
-                                opd_system.open_default_browser(target.href);
-                            }
-                        }
-                    })`);
+                        })
+                    })()
+                `);
                 //Twitterの新クライアントでナビゲーションバーの調整をする
                 if(column_object[index].closest("div[opd_column_type]").getAttribute("opd_provider") === "twitter"){
                     const new_client_nav_css = `
