@@ -6,6 +6,10 @@ class OpdExtTextReview {
             const review_icon = await icon;
             const hashtag_icon = await hashtag_restore_icon;
             column_webview.insertCSS(`
+                /* 新クライアントのナビゲーションバー非表示 */
+                div:has(> nav[data-bottom-bar]){
+                    display: none;
+                }
                 /* Premium 勧誘要素非表示 */
                 div[aria-live="polite"][role="status"]:has(a[dir="ltr"]){
                     display: none;
