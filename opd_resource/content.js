@@ -71,6 +71,11 @@ font-size: 24px;
 background: #7f7f7f59;
 border: 1px solid #7f7f7f80;
 }`;
+
+//トップ非表示時のヘッダー非表示CSS
+//ユーザーページなどでヘッダーが残る問題に対処する
+const hide_top_profile_header_css = `div:has(> section):has(> div [role="tablist"]) > :not(section), div:has(> section[role="region"]):has([data-testid="UserName"]) > div{display:none;}`;
+
 //UNIX時間分秒変換
 function unix_time_mmss(input){
     const date = new Date(input * 1000);
@@ -1348,15 +1353,15 @@ async function run(settings, opd_system_settings){
                     if(opd_column_top_visible_checkbox?.checked != true){
                         const top_back_btn_color_css = 'button[data-testid="app-bar-back"]{background-color: #ffffff33 !important;}button[data-testid="app-bar-back"]:hover{background-color: #ffffff4d !important;}';
                         if(this.closest("div[opd_column_type]").getAttribute("opd_column_type") == "explore"){
-                            this.insertCSS(`${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
+                            this.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
                                 this.opd_top_visible_key = key;
                             })
                         }else if(this.closest("div[opd_column_type]").getAttribute("opd_column_type") == "home"){
-                            this.insertCSS(`${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;} div[role="progressbar"] + div{visibility: hidden;height: 0;padding: 0;}${top_back_btn_color_css}`).then((key)=>{
+                            this.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;} div[role="progressbar"] + div{visibility: hidden;height: 0;padding: 0;}${top_back_btn_color_css}`).then((key)=>{
                                 this.opd_top_visible_key = key;
                             })
                         }else{
-                            this.insertCSS(`${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
+                            this.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
                                 this.opd_top_visible_key = key;
                             })
                         }
@@ -1650,15 +1655,15 @@ async function run(settings, opd_system_settings){
                             if(this.checked != true){
                                 const top_back_btn_color_css = 'button[data-testid="app-bar-back"]{background-color: #ffffff33 !important;}button[data-testid="app-bar-back"]:hover{background-color: #ffffff4d !important;}';
                                 if(this.closest("div[opd_column_type]").getAttribute("opd_column_type") == "explore"){
-                                    topvisible_mode_target_object.insertCSS(`${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
+                                    topvisible_mode_target_object.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
                                         topvisible_mode_target_object.opd_top_visible_key = key;
                                     })
                                 }else if(this.closest("div[opd_column_type]").getAttribute("opd_column_type") == "home"){
-                                    topvisible_mode_target_object.insertCSS(`${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;} div[role="progressbar"] + div{visibility: hidden;height: 0;padding: 0;}${top_back_btn_color_css}`).then((key)=>{
+                                    topvisible_mode_target_object.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;} div[role="progressbar"] + div{visibility: hidden;height: 0;padding: 0;}${top_back_btn_color_css}`).then((key)=>{
                                         topvisible_mode_target_object.opd_top_visible_key = key;
                                     })
                                 }else{
-                                    topvisible_mode_target_object.insertCSS(`${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
+                                    topvisible_mode_target_object.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
                                         topvisible_mode_target_object.opd_top_visible_key = key;
                                     })
                                 }
