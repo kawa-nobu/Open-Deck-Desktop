@@ -26,7 +26,7 @@ contextBridge.exposeInMainWorld("opd_system", {
     const settings = await ipcRenderer.invoke('get_public_opd_settings');
 
     async function removeShareTracker() {
-        if (!['x.com', 'twitter.com', 'localhost'].includes(location.hostname)) return;
+        if (!['x.com', 'twitter.com'].includes(location.hostname)) return;
 
         //URLから除去対象のパラメータを取り除く
         const TARGET_PARAMS = "s|a";
