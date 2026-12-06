@@ -15,6 +15,9 @@ window.addEventListener("load", async function(){
             case 'bypass_url_open_msg':
                 document.getElementById('opd_msg_bypass_url_open_msg').checked = settings_data_obj[key];
                 break;
+            case 'is_remove_share_tracker':
+                document.getElementById('opd_remove_share_tracker').checked = settings_data_obj[key];
+                break;
             case 'window_close_to_minimize':
                 document.getElementById('opd_close_btn_mini').checked = settings_data_obj[key];
                 break;
@@ -42,6 +45,9 @@ window.addEventListener("load", async function(){
     });
     document.getElementById('opd_msg_bypass_url_open_msg').addEventListener("change", async function(){
         opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"bypass_url_open_msg", value:this.checked}])
+    });
+    document.getElementById('opd_remove_share_tracker').addEventListener("change", async function(){
+        opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"is_remove_share_tracker", value:this.checked}])
     });
     document.getElementById('opd_check_update').addEventListener("change", async function(){
         opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"check_update", value:this.checked}])

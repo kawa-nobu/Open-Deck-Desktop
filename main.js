@@ -145,6 +145,7 @@ function system_settings_store_init(mode){
     scrollbar_thin_mode:true,
     contents_hide_promotion:false,
     bypass_url_open_msg:false,
+    is_remove_share_tracker: false,
     window_close_to_minimize:false,
     check_update:true,
     user_custom_css_twitter:"",
@@ -247,6 +248,9 @@ function system_settings_save(data){
           break;
         case 'bypass_url_open_msg':
           settings_obj.bypass_url_open_msg = settings.value;
+          break;
+        case 'is_remove_share_tracker':
+          settings_obj.is_remove_share_tracker = settings.value;
           break;
         case 'scrollbar_thin_mode':
           settings_obj.scrollbar_thin_mode = settings.value;
@@ -940,6 +944,7 @@ ipcMain.handle('OPD_Columun_HelperScripts', async function(e, data){
   }
 })
 //表示ポスト設定返却
+//TODO:これをget_public_opd_settingsに移行したい
 ipcMain.handle('get_column_posts_settings', function(e, data){
   debug_stdout(e.senderFrame)
   const system_setting = load_system_settings();
@@ -952,6 +957,15 @@ ipcMain.handle('get_column_posts_settings', function(e, data){
       break;
   }
   return settings;
+});
+//Webview向けに決まったOPD設定項目だけを返す
+ipcMain.handle('get_public_opd_settings', function(e){
+  debug_stdout(e.senderFrame)
+  //ここに返す設定値のキーを登録する
+  const ALLOWED_KEYS = ['is_remove_share_tracker'];
+
+  const system_setting = load_system_settings();
+  return Object.fromEntries(ALLOWED_KEYS.map(key => [key, system_setting[key]]));
 });
 //テキスト校正
 ipcMain.handle('start_text_review', function(e, data){
