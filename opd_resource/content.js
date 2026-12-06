@@ -1373,7 +1373,7 @@ async function run(settings, opd_system_settings){
                         this.opd_hide_rt_key = null;
                     }
                     if(opd_column_hide_rt_tweet_opt?.checked){
-                        this.insertCSS('li:has(article svg[data-icon^="icon-repost"]), div[data-testid="cellInnerDiv"]:has(a>span[data-testid="socialContext"]){visibility: hidden; height: 0;}').then((key)=>{
+                        this.insertCSS('li:has(article svg[data-icon^="icon-repost"]){visibility: hidden; height: 1px; overflow: hidden;}div[data-testid="cellInnerDiv"]:has(a>span[data-testid="socialContext"]){visibility: hidden; height: 0;}').then((key)=>{
                             this.opd_hide_rt_key = key;
                         })
                     }
@@ -1747,7 +1747,7 @@ async function run(settings, opd_system_settings){
                                     target_webview.opd_hide_rt_key = null;
                                 }
                                 if(this.checked){
-                                    target_webview.insertCSS('li:has(article svg[data-icon^="icon-repost"]), div[data-testid="cellInnerDiv"]:has(a>span[data-testid="socialContext"]){visibility: hidden; height: 0;}').then((key)=>{
+                                    target_webview.insertCSS('li:has(article svg[data-icon^="icon-repost"]){visibility: hidden; height: 1px; overflow: hidden;}div[data-testid="cellInnerDiv"]:has(a>span[data-testid="socialContext"]){visibility: hidden; height: 0;}').then((key)=>{
                                         target_webview.opd_hide_rt_key = key;
                                     })
                                 }
