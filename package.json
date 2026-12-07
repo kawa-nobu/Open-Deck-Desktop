@@ -16,7 +16,7 @@
   "license": "MIT",
   "repository": "github:kawa-nobu/Open-Deck-Desktop",
   "devDependencies": {
-    "electron": "^45.6.1",
+    "electron": "^43.9.1",
     "electron-builder": "^26.18.0"
   },
   "build": {
