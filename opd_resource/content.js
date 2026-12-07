@@ -39,17 +39,43 @@ const ui_icon_define = {
     forward:"icon/forward.svg",
     next:"icon/next.svg",
     download:"icon/download.svg",
+    hashtag_restore:"icon/hashtag_restore.svg",
     misskey:"icon/misskey.svg",
     bluesky:"icon/bluesky.svg",
 }
+const new_client_tweet_visible_ctrl_selectors = {
+    //引用を除く(従来の仕様に従い、引用ポストは中身に関係なく非表示にする)
+    text_only: 'li:has(> [data-href] :is(a[data-engagement-action="media"], video, [data-slot="embedded-tweet-frame"])){visibility: hidden; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden;} li > div > [data-href]:has(a[data-engagement-action="media"], video, [data-slot="embedded-tweet-frame"]){display: none;} li > div:has(> [data-href]){min-height: 1px;}',
+    media_only: 'li:has([data-href]):not(:has(a[data-engagement-action="media"], video)), li:has([data-slot="embedded-tweet-frame"]){visibility: hidden; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden;} li > div > [data-href]:not(:has(a[data-engagement-action="media"], video)){display: none;} li > div:has(> [data-href]){min-height: 1px;}',
+    //引用を含む(本人・引用元のどちらかにメディアがあれば「メディアあり」として判定する)
+    text_only_quote: 'li:has(> [data-href] :is(a[data-engagement-action="media"], video)){visibility: hidden; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden;} li > div > [data-href]:has(a[data-engagement-action="media"], video){display: none;} li > div:has(> [data-href]){min-height: 1px;}',
+    media_only_quote: 'li:has([data-href]):not(:has(a[data-engagement-action="media"], video)){visibility: hidden; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden;} li > div > [data-href]:not(:has(a[data-engagement-action="media"], video)){display: none;} li > div:has(> [data-href]){min-height: 1px;}',
+}
 const tweet_visible_ctrl_selectors = {
     //引用を除く(従来の仕様に従い、引用ポストは中身に関係なく非表示にする)
-    text_only: 'div[data-testid="cellInnerDiv"]:has([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"], div[role="link"][tabindex="0"] [data-testid="Tweet-User-Avatar"]){visibility: hidden; height: 0;}',
-    media_only: 'div[data-testid="cellInnerDiv"]:has([data-testid="tweet"]):not(:has([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"])), div[data-testid="cellInnerDiv"]:has(div[role="link"][tabindex="0"] [data-testid="Tweet-User-Avatar"]){visibility: hidden; height: 0;}',
+    text_only: `${new_client_tweet_visible_ctrl_selectors.text_only}` + 'div[data-testid="cellInnerDiv"]:has([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"], div[role="link"][tabindex="0"] [data-testid="Tweet-User-Avatar"]){visibility: hidden; height: 0;}',
+    media_only: `${new_client_tweet_visible_ctrl_selectors.media_only}` + 'div[data-testid="cellInnerDiv"]:has([data-testid="tweet"]):not(:has([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"])), div[data-testid="cellInnerDiv"]:has(div[role="link"][tabindex="0"] [data-testid="Tweet-User-Avatar"]){visibility: hidden; height: 0;}',
     //引用を含む(本人・引用元のどちらかにメディアがあれば「メディアあり」として判定する)
-    text_only_quote: 'div[data-testid="cellInnerDiv"]:has([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"]){visibility: hidden; height: 0;}',
-    media_only_quote: 'div[data-testid="cellInnerDiv"]:has([data-testid="tweet"]):not(:has([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"])){visibility: hidden; height: 0;}',
+    text_only_quote: `${new_client_tweet_visible_ctrl_selectors.text_only_quote}` + 'div[data-testid="cellInnerDiv"]:has([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"]){visibility: hidden; height: 0;}',
+    media_only_quote: `${new_client_tweet_visible_ctrl_selectors.media_only_quote}` + 'div[data-testid="cellInnerDiv"]:has([data-testid="tweet"]):not(:has([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"])){visibility: hidden; height: 0;}',
 }
+//トップ非表示時の新クライアント向け矢印ボタンCSS
+//矢印ボタンの表示位置調整機能実装に向けて用意している
+const hide_top_arrow_css = `
+[data-top-chrome] button:has([data-icon^="icon-arrow-left"]) {
+visibility: visible;
+filter: none;
+width: 48px;
+height: 48px;
+font-size: 24px;
+background: #7f7f7f59;
+border: 1px solid #7f7f7f80;
+}`;
+
+//トップ非表示時のヘッダー非表示CSS
+//ユーザーページなどでヘッダーが残る問題に対処する
+const hide_top_profile_header_css = `div:has(> section):has(> div [role="tablist"]) > :not(section), div:has(> section[role="region"]):has([data-testid="UserName"]) > div{display:none;}`;
+
 //UNIX時間分秒変換
 function unix_time_mmss(input){
     const date = new Date(input * 1000);
@@ -1162,45 +1188,79 @@ async function run(settings, opd_system_settings){
             column_object[index].addEventListener("dom-ready", function(){
                 //Electron 外部URLオープン動作
                 this.executeJavaScript(`
-                    const originalOpen = window.open.bind(window);
-                    window.open = function(url, target, windowFeatures) {
-                        try {
-                            const parsedUrl = new URL(url, location.href);
-                            //SSO認証などで認可されたドメインのポップアップを許可する
-                            //処理重複を避けるため、ログイン系ページの判定はメインプロセス側で制御している
-                            const authDomains = ['accounts.google.com', 'accounts.youtube.com', 'appleid.apple.com'];
-                            if (parsedUrl.protocol === 'https:' && authDomains.includes(parsedUrl.host)) {
-                                return originalOpen(url, target, windowFeatures);
+                    (()=>{
+                        const is_new_client = Object.keys(document.querySelector('html').dataset).some(key=>['appEnv', 'appVersion'].includes(key));
+                        const originalOpen = window.open.bind(window);
+                        window.open = function(url, target, windowFeatures) {
+                            try {
+                                const parsedUrl = new URL(url, location.href);
+                                //SSO認証などで認可されたドメインのポップアップを許可する
+                                //処理重複を避けるため、ログイン系ページの判定はメインプロセス側で制御している
+                                const authDomains = ['accounts.google.com', 'accounts.youtube.com', 'appleid.apple.com'];
+                                if (parsedUrl.protocol === 'https:' && authDomains.includes(parsedUrl.host)) {
+                                    return originalOpen(url, target, windowFeatures);
+                                }
+                                //その他の一般的なリンクはデフォルトブラウザで開くようにする
+                                if (location.host !== parsedUrl.host && (!target || target === '_blank')) {
+                                    opd_system.open_default_browser(parsedUrl.href);
+                                }
+                            } catch (e) {}
+                        };
+                        document.addEventListener('click', (event) => {
+                            const target = event.target.closest('a');
+                            const misskey_img_link_filter = target?.querySelector("canvas[title]") == undefined;
+                            if(target && target.href && misskey_img_link_filter){
+                                if(is_new_client && location.host == new URL(target.href).host) return;
+                                event.preventDefault();
+                                if(location.host != new URL(target.href).host){
+                                    opd_system.open_default_browser(target.href);
+                                }
                             }
-                            //その他の一般的なリンクはデフォルトブラウザで開くようにする
-                            if (location.host !== parsedUrl.host && (!target || target === '_blank')) {
-                                opd_system.open_default_browser(parsedUrl.href);
+                        });
+                        document.addEventListener('auxclick', (event) => {
+                            // 中クリックのみ処理する
+                            if (event.button !== 1) return;
+
+                            const target = event.target.closest('a');
+                            const misskey_img_link_filter = target?.querySelector("canvas[title]") == undefined;
+                            if(target && target.href && misskey_img_link_filter){
+                                if(is_new_client && location.host == new URL(target.href).host) return;
+                                event.preventDefault();
+                                if(location.host != new URL(target.href).host){
+                                    opd_system.open_default_browser(target.href);
+                                }
                             }
-                        } catch (e) {}
-                    };
-                    document.addEventListener('click', (event) => {
-                        const target = event.target.closest('a');
-                        const misskey_img_link_filter = target?.querySelector("canvas[title]") == undefined;
-                        if(target && target.href && misskey_img_link_filter){
-                            event.preventDefault();
-                            if(location.host != new URL(target.href).host){
-                                opd_system.open_default_browser(target.href);
-                            }
+                        })
+                    })()
+                `);
+                //Twitterの新クライアントでナビゲーションバーの調整をする
+                if(column_object[index].closest("div[opd_column_type]").getAttribute("opd_provider") === "twitter"){
+                    const new_client_nav_css = `
+                        /* ナビゲーションバーを従来の様に横配置にする */
+                        div:has(> [data-bottom-bar]) {
+                          position: fixed; inset: 0 auto 0 4px; z-index: 100;
+                          display: flex; flex-direction: column; align-items: center; gap: 12px;
+                          width: auto; max-width: none; height: fit-content; margin: auto 0;
+                          & > [data-bottom-bar] {
+                            flex-direction: column; width: 56px !important; height: auto !important;
+                            & > :is(span, [inert]) { display: none }
+                            & > div { flex: none; aspect-ratio: 1 }
+                            & [aria-current] { background: #7f7f7f2e }
+                          }
+                          & > [data-compose-fab] { margin: 0 }
                         }
-                    });
-                    document.addEventListener('auxclick', (event) => {
-                        // 中クリックのみ処理する
-                        if (event.button !== 1) return;
-                        
-                        const target = event.target.closest('a');
-                        const misskey_img_link_filter = target?.querySelector("canvas[title]") == undefined;
-                        if(target && target.href && misskey_img_link_filter){
-                            event.preventDefault();
-                            if(location.host != new URL(target.href).host){
-                                opd_system.open_default_browser(target.href);
-                            }
+                        :root { --x-bottom-bar-clearance: 0px !important }
+                    `;
+                    this.executeJavaScript(`
+                        //トップレベルではクライアント判定が難しいのでこうしている
+                        if (['appEnv', 'appVersion'].some(k => k in document.documentElement.dataset)) {
+                            const style = document.createElement('style');
+                            style.setAttribute('opd_new_client_css', '');
+                            style.textContent = ${JSON.stringify(new_client_nav_css)};
+                            document.head.append(style);
                         }
-                    })`);
+                    `);
+                }
                 //UIカラーモード固定Cookie削除
                 if(column_object[index].closest("div[opd_column_type]").getAttribute("opd_provider") == "twitter"){
                     this.executeJavaScript(`document.cookie = "night_mode=2; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.x.com;path=/;"`)
@@ -1280,7 +1340,7 @@ async function run(settings, opd_system_settings){
                         this.opd_banner_key = null;
                     }
                     if(opd_column_banner_checkbox?.checked != true){
-                        this.insertCSS('header[role="banner"]{display:none;}').then((key)=>{
+                        this.insertCSS('div:has(> [data-bottom-bar]), header[role="banner"]{display:none !important;}').then((key)=>{
                             this.opd_banner_key = key;
                         })
                     }
@@ -1293,15 +1353,15 @@ async function run(settings, opd_system_settings){
                     if(opd_column_top_visible_checkbox?.checked != true){
                         const top_back_btn_color_css = 'button[data-testid="app-bar-back"]{background-color: #ffffff33 !important;}button[data-testid="app-bar-back"]:hover{background-color: #ffffff4d !important;}';
                         if(this.closest("div[opd_column_type]").getAttribute("opd_column_type") == "explore"){
-                            this.insertCSS(`div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px);position: sticky;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
+                            this.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
                                 this.opd_top_visible_key = key;
                             })
                         }else if(this.closest("div[opd_column_type]").getAttribute("opd_column_type") == "home"){
-                            this.insertCSS(`div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px);position: sticky;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;} div[role="progressbar"] + div{visibility: hidden;height: 0;padding: 0;}${top_back_btn_color_css}`).then((key)=>{
+                            this.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;} div[role="progressbar"] + div{visibility: hidden;height: 0;padding: 0;}${top_back_btn_color_css}`).then((key)=>{
                                 this.opd_top_visible_key = key;
                             })
                         }else{
-                            this.insertCSS(`div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px);position: sticky;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
+                            this.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
                                 this.opd_top_visible_key = key;
                             })
                         }
@@ -1313,7 +1373,7 @@ async function run(settings, opd_system_settings){
                         this.opd_hide_rt_key = null;
                     }
                     if(opd_column_hide_rt_tweet_opt?.checked){
-                        this.insertCSS('div[data-testid="cellInnerDiv"]:has(a>span[data-testid="socialContext"]){visibility: hidden; height: 0;}').then((key)=>{
+                        this.insertCSS('li:has(article svg[data-icon^="icon-repost"]){visibility: hidden; height: 1px; overflow: hidden;}div[data-testid="cellInnerDiv"]:has(a>span[data-testid="socialContext"]){visibility: hidden; height: 0;}').then((key)=>{
                             this.opd_hide_rt_key = key;
                         })
                     }
@@ -1376,7 +1436,8 @@ async function run(settings, opd_system_settings){
                         //文章校正機能
                         const ext_text_review = new OpdExtTextReview();
                         const review_icon = opd_system.load_resource_to_b64(ui_icon_define.text_review);
-                        ext_text_review.Init(this, review_icon);
+                        const hashtag_icon = opd_system.load_resource_to_b64(ui_icon_define.hashtag_restore);
+                        ext_text_review.Init(this, review_icon, hashtag_icon);
                     }
                 }
             })
@@ -1577,7 +1638,7 @@ async function run(settings, opd_system_settings){
                                 banner_mode_target_object.opd_banner_key = null;
                             }
                             if(this.checked != true){
-                                banner_mode_target_object.insertCSS('header[role="banner"]{display:none;}').then((key)=>{
+                                banner_mode_target_object.insertCSS('div:has(> [data-bottom-bar]), header[role="banner"]{display:none !important;}').then((key)=>{
                                     banner_mode_target_object.opd_banner_key = key;
                                 })
                             }
@@ -1594,15 +1655,15 @@ async function run(settings, opd_system_settings){
                             if(this.checked != true){
                                 const top_back_btn_color_css = 'button[data-testid="app-bar-back"]{background-color: #ffffff33 !important;}button[data-testid="app-bar-back"]:hover{background-color: #ffffff4d !important;}';
                                 if(this.closest("div[opd_column_type]").getAttribute("opd_column_type") == "explore"){
-                                    topvisible_mode_target_object.insertCSS(`div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px);position: sticky;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
+                                    topvisible_mode_target_object.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
                                         topvisible_mode_target_object.opd_top_visible_key = key;
                                     })
                                 }else if(this.closest("div[opd_column_type]").getAttribute("opd_column_type") == "home"){
-                                    topvisible_mode_target_object.insertCSS(`div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px);position: sticky;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;} div[role="progressbar"] + div{visibility: hidden;height: 0;padding: 0;}${top_back_btn_color_css}`).then((key)=>{
+                                    topvisible_mode_target_object.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;} div[role="progressbar"] + div{visibility: hidden;height: 0;padding: 0;}${top_back_btn_color_css}`).then((key)=>{
                                         topvisible_mode_target_object.opd_top_visible_key = key;
                                     })
                                 }else{
-                                    topvisible_mode_target_object.insertCSS(`div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px);position: sticky;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
+                                    topvisible_mode_target_object.insertCSS(`${hide_top_profile_header_css}${hide_top_arrow_css}[class*="page-header-inset-top"], [class*="page-header-inset-top"] + .border-b:has(a[href^="/i/lists"]), div[data-testid="primaryColumn"]>[tabindex="0"][aria-label]>div:nth-child(1){visibility: hidden; height: 0;top: calc(100vh - 60px) !important;position: sticky !important;backdrop-filter: blur(0px) !important;}[data-testid="app-bar-back"]{visibility: visible; filter: none;}${top_back_btn_color_css}`).then((key)=>{
                                         topvisible_mode_target_object.opd_top_visible_key = key;
                                     })
                                 }
@@ -1686,7 +1747,7 @@ async function run(settings, opd_system_settings){
                                     target_webview.opd_hide_rt_key = null;
                                 }
                                 if(this.checked){
-                                    target_webview.insertCSS('div[data-testid="cellInnerDiv"]:has(a>span[data-testid="socialContext"]){visibility: hidden; height: 0;}').then((key)=>{
+                                    target_webview.insertCSS('li:has(article svg[data-icon^="icon-repost"]){visibility: hidden; height: 1px; overflow: hidden;}div[data-testid="cellInnerDiv"]:has(a>span[data-testid="socialContext"]){visibility: hidden; height: 0;}').then((key)=>{
                                         target_webview.opd_hide_rt_key = key;
                                     })
                                 }
