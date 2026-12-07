@@ -4,7 +4,7 @@ contextBridge.exposeInMainWorld("opd_system", {
         const result = await ipcRenderer.invoke('get_column_posts_settings', { type: column_type });
         return result;
     },
-    async get_column_posts_settings() {
+    async get_public_opd_settings() {
         const result = await ipcRenderer.invoke('get_public_opd_settings');
         return result;
     },
