@@ -114,12 +114,14 @@
 
         //新クライアントは動画情報などをRelayStoreへ格納しているので、情報をストアから都度取得する
         const relay_environment = get_relay_environment(img);
-        if (relay_environment) {
+        if (is_new_client && relay_environment) {
             const source = relay_environment.getStore().getSource();
             media_details = media_details.map((media) => {
+                if (!media?.__id) return media;
+
                 const record = source.get(media.__id);
-                const video_info = source.get(record?.video_info?.__ref);
-                return { ...media, id_str: record?.id_str, ...(video_info && { video_info: { ...video_info, variants: video_info.variants.__refs.map((ref) => ({ ...source.get(ref) })) } }) };
+                const video_info = record?.video_info?.__ref && source.get(record.video_info.__ref);
+                return { ...media, id_str: record?.id_str, ...(video_info && { video_info: { ...video_info, variants: (video_info.variants?.__refs ?? []).map((ref) => ({ ...source.get(ref) })) } }) };
             });
         }
 
@@ -127,11 +129,11 @@
         let is_send = false;
         for (let index = 0; index < media_details.length; index++) {
             const media = media_details[index];
-            if(img?.src?.match(media.media_url_https?.replaceAll(/.jpg|.png/g, ""))){
+            if(media?.media_url_https && img?.src?.includes(media.media_url_https.replace(/\.(jpg|png)$/, ""))){
                 opd_system.open_media_viewer(media_details, index);
                 is_send = true;
                 break;
-            }else if(current_video_source?.posterImage === media?.media_url_https){
+            }else if(media?.media_url_https && (current_video_source?.posterImage === media.media_url_https || selected_media_url === media.media_url_https)){
                 opd_system.open_media_viewer(media_details, index);
                 is_send = true;
                 break;
