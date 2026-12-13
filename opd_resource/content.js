@@ -74,7 +74,7 @@ border: 1px solid #7f7f7f80;
 
 //トップ非表示時のヘッダー非表示CSS
 //ユーザーページなどでヘッダーが残る問題に対処する
-const hide_top_profile_header_css = `div:has(> section):has(> div [role="tablist"]) > :not(section), div:has(> section[role="region"]):has([data-testid="UserName"]) > div{display:none;}`;
+const hide_top_profile_header_css = `div:has(> section):has(> div [role="tablist"]) > :not(section), div:has(> section[role="region"]):has([data-testid="UserName"]) > div, main > div:has(> div [href$="/photo"]) > :not(:first-child, :has(> section)){display:none;} main > div > :first-child:has([data-icon="icon-arrow-left"]){height:1px;}`;
 //旧クライアントでリストのヘッダーを非表示にする
 const hide_old_list_header_css = `div[data-testid="cellInnerDiv"]:has(button[aria-describedby], div[data-testid="UserAvatar-Container-unknown"]):not(:has(article[tabindex="-1"], [data-testid="listCell"])){display:none;}`;
 //旧クライアントで自分の作成した、画像未設定リストのヘッダーを非表示にする
