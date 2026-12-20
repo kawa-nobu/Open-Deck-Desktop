@@ -79,7 +79,8 @@ const hide_top_profile_header_css = `div:has(> section):has(> div [role="tablist
 const hide_old_list_header_css = `div[data-testid="cellInnerDiv"]:has(button[aria-describedby], div[data-testid="UserAvatar-Container-unknown"]):not(:has(article[tabindex="-1"], [data-testid="listCell"])){display:none;}`;
 //旧クライアントで自分の作成した、画像未設定リストのヘッダーを非表示にする
 const hide_old_top_mine_list_header_css = `[data-testid="primaryColumn"] > div > div:nth-child(3) > div:first-child > div:not([role], :only-child, [role] + div){display:none;}`;
-
+//新クライアントで旧クライアントデザインを戻した際のバナー非表示
+const hide_new_client_repair_banner_css = `[data-app-frame-nav] { display: none !important; } :root { --opd-sidebar-on: 0 !important; }`;
 //UNIX時間分秒変換
 function unix_time_mmss(input){
     const date = new Date(input * 1000);
@@ -1344,7 +1345,7 @@ async function run(settings, opd_system_settings){
                         this.opd_banner_key = null;
                     }
                     if(opd_column_banner_checkbox?.checked != true){
-                        this.insertCSS('div:has(> [data-bottom-bar]), header[role="banner"]{display:none !important;}').then((key)=>{
+                        this.insertCSS(`div:has(> [data-bottom-bar]), header[role="banner"]{display:none !important;} ${hide_new_client_repair_banner_css}`).then((key)=>{
                             this.opd_banner_key = key;
                         })
                     }
@@ -1642,7 +1643,7 @@ async function run(settings, opd_system_settings){
                                 banner_mode_target_object.opd_banner_key = null;
                             }
                             if(this.checked != true){
-                                banner_mode_target_object.insertCSS('div:has(> [data-bottom-bar]), header[role="banner"]{display:none !important;}').then((key)=>{
+                                banner_mode_target_object.insertCSS(`div:has(> [data-bottom-bar]), header[role="banner"]{display:none !important;} ${hide_new_client_repair_banner_css}`).then((key)=>{
                                     banner_mode_target_object.opd_banner_key = key;
                                 })
                             }

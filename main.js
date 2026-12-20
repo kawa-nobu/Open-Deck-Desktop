@@ -150,6 +150,8 @@ function system_settings_store_init(mode){
     check_update:true,
     user_custom_css_twitter:"",
     user_custom_css_twitter_sanitized:"",
+    new_client_disable_mobile_ui: true,
+    new_client_visible_tl_post_panel: false,
   };
 
   if(fs.existsSync(sys_settings_filepath) && mode == 'nomal'){
@@ -251,6 +253,12 @@ function system_settings_save(data){
           break;
         case 'is_remove_share_tracker':
           settings_obj.is_remove_share_tracker = settings.value;
+          break;
+        case 'new_client_disable_mobile_ui':
+          settings_obj.new_client_disable_mobile_ui = settings.value;
+          break;
+        case 'new_client_visible_tl_post_panel':
+          settings_obj.new_client_visible_tl_post_panel = settings.value;
           break;
         case 'scrollbar_thin_mode':
           settings_obj.scrollbar_thin_mode = settings.value;
@@ -962,7 +970,7 @@ ipcMain.handle('get_column_posts_settings', function(e, data){
 ipcMain.handle('get_public_opd_settings', function(e){
   debug_stdout(e.senderFrame)
   //ここに返す設定値のキーを登録する
-  const ALLOWED_KEYS = ['is_remove_share_tracker'];
+  const ALLOWED_KEYS = ['is_remove_share_tracker', 'new_client_disable_mobile_ui', 'new_client_visible_tl_post_panel'];
 
   const system_setting = load_system_settings();
   return Object.fromEntries(ALLOWED_KEYS.map(key => [key, system_setting[key]]));

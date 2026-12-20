@@ -122,11 +122,56 @@ contextBridge.exposeInMainWorld("opd_system", {
         update();
     }
 
+    function repairNewClientUi() {
+        const isNewClient = Object?.keys(document.querySelector('html')?.dataset).some(key=>['appEnv', 'appVersion'].includes(key));
+        if(!isNewClient) return;
+
+        //内部で表示をデスクトップサイズにして、ナビゲーションバーやタイムラインの投稿欄を復活させる
+        const query = '(width >= 512px)';
+        const normalize = (text) => text.replace(/\s+/g, '');
+        const descriptor = Object.getOwnPropertyDescriptor(MediaQueryList.prototype, 'matches');
+        Object.defineProperty(MediaQueryList.prototype, 'matches', {
+            configurable: true,
+            get() {
+                return normalize(this.media) === normalize(query) ? true : descriptor.get.call(this);
+            },
+        });
+
+        //ナビゲーションバーなどのサイズ調整をする
+        document.head.insertAdjacentHTML('beforeend', `
+            <style>
+                @media (max-width: 511.98px) {
+                    :root { --opd-sidebar-zoom: 0.90; --opd-sidebar-width: calc(72px * var(--opd-sidebar-zoom) + 1px); --opd-sidebar-on: 1; }
+                    :where(div.hidden:has(nav a[href="/i/history"])) { display: block !important; position: fixed; inset: 0 auto 0 0; z-index: 39; overflow-y: auto; background: Canvas; border-inline-end: 1px solid rgba(127, 127, 127, .3); zoom: var(--opd-sidebar-zoom); --x-page-height: calc(100dvh / var(--opd-sidebar-zoom)); }
+                    div:has(> nav > div > a[href="/home"]) { display: none !important; }
+                    body { padding-inline-start: calc((var(--opd-sidebar-width) + 8px) * var(--opd-sidebar-on)); }
+                    div:has(> [data-slot="xds-combobox-list"]) { left: calc(var(--opd-sidebar-width) * var(--opd-sidebar-on)); }
+                }
+            </style>
+        `);
+    }
+    
+    function visibleNewClientTlPostPanel(){
+        //タイムラインで投稿欄を表示させる
+        document.head.insertAdjacentHTML('beforeend', `
+            <style>
+                @media (max-width: 511.98px) {
+                    div.hidden:has(> form) { display: block !important; }
+                }
+            </style>
+        `);
+    }
+
     //リンクコピー時にトラッキングパラメータを削除する
     if (settings.is_remove_share_tracker) webFrame.executeJavaScript(`(${removeShareTracker.toString()})()`);
 
     //ナビゲーションボタンを追加する
     webFrame.executeJavaScript(`(${appendNavigationUi.toString()})()`);
+
+    //新クライアントのモバイル表示で失われた機能を戻す
+    if (settings.new_client_disable_mobile_ui) webFrame.executeJavaScript(`(${repairNewClientUi.toString()})()`);
+    //新クライアントのTLで投稿パネルを表示させる
+    if (settings.new_client_visible_tl_post_panel && settings.new_client_disable_mobile_ui) webFrame.executeJavaScript(`(${visibleNewClientTlPostPanel.toString()})()`);
 
 })();
 
