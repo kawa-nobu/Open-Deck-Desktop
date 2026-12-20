@@ -151,7 +151,7 @@ contextBridge.exposeInMainWorld("opd_system", {
         `);
     };
     
-    function visibleNewClientTlPostPanel(){
+    function visibleNewClientTlPostPanel() {
         //タイムラインで投稿欄を表示させる
         document.head.insertAdjacentHTML('beforeend', `
             <style>
@@ -161,6 +161,16 @@ contextBridge.exposeInMainWorld("opd_system", {
             </style>
         `);
     };
+    function oldTlVisiblePostPanel() {
+        const isNewClient = Object?.keys(document.querySelector('html')?.dataset).some(key => ['appEnv', 'appVersion'].includes(key));
+        if (isNewClient) return;
+
+        document.head.insertAdjacentHTML('beforeend', `
+            <style>
+                [role="progressbar"] + div:has([data-testid="tweetButtonInline"]):not([data-testid^="inline_reply"] *){display: block !important;visibility: visible!important;height: unset!important;padding: unset!important;}
+            </style>
+        `);
+    }
 
     //リンクコピー時にトラッキングパラメータを削除する
     if (settings.is_remove_share_tracker) webFrame.executeJavaScript(`(${removeShareTracker.toString()})()`);
@@ -173,6 +183,8 @@ contextBridge.exposeInMainWorld("opd_system", {
     //新クライアントのTLで投稿パネルを表示させる
     if (settings.new_client_visible_tl_post_panel && settings.new_client_disable_mobile_ui) webFrame.executeJavaScript(`(${visibleNewClientTlPostPanel.toString()})()`);
 
+    //旧クライアントでタイムラインカラムのトップ非表示時にツイートフォームを表示する
+    if(settings.old_client_tl_visible_post_panel) webFrame.executeJavaScript(`(${oldTlVisiblePostPanel.toString()})()`);
 })();
 
 //マウスのサイドボタン(戻る/進む)の動作を追加する

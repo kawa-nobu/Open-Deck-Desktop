@@ -21,6 +21,9 @@ window.addEventListener("load", async function(){
             case 'window_close_to_minimize':
                 document.getElementById('opd_close_btn_mini').checked = settings_data_obj[key];
                 break;
+            case 'old_client_tl_visible_post_panel':
+                document.getElementById('opd_old_client_tl_visible_post_panel').checked = settings_data_obj[key];
+                break;
             case 'new_client_disable_mobile_ui':
                 document.getElementById('opd_new_client_disable_mobile_ui').checked = settings_data_obj[key];
                 break;
@@ -58,6 +61,9 @@ window.addEventListener("load", async function(){
     });
     document.getElementById('opd_remove_share_tracker').addEventListener("change", async function(){
         opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"is_remove_share_tracker", value:this.checked}])
+    });
+    document.getElementById('opd_old_client_tl_visible_post_panel').addEventListener("change", async function(){
+        opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"old_client_tl_visible_post_panel", value:this.checked}])
     });
     document.getElementById('opd_new_client_disable_mobile_ui').addEventListener("change", async function(){
         await opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"new_client_disable_mobile_ui", value:this.checked}]);
