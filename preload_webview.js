@@ -149,7 +149,7 @@ contextBridge.exposeInMainWorld("opd_system", {
                 }
             </style>
         `);
-    }
+    };
     
     function visibleNewClientTlPostPanel(){
         //タイムラインで投稿欄を表示させる
@@ -160,7 +160,7 @@ contextBridge.exposeInMainWorld("opd_system", {
                 }
             </style>
         `);
-    }
+    };
 
     //リンクコピー時にトラッキングパラメータを削除する
     if (settings.is_remove_share_tracker) webFrame.executeJavaScript(`(${removeShareTracker.toString()})()`);
