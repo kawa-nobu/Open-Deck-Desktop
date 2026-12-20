@@ -21,6 +21,15 @@ window.addEventListener("load", async function(){
             case 'window_close_to_minimize':
                 document.getElementById('opd_close_btn_mini').checked = settings_data_obj[key];
                 break;
+            case 'old_client_tl_visible_post_panel':
+                document.getElementById('opd_old_client_tl_visible_post_panel').checked = settings_data_obj[key];
+                break;
+            case 'new_client_disable_mobile_ui':
+                document.getElementById('opd_new_client_disable_mobile_ui').checked = settings_data_obj[key];
+                break;
+            case 'new_client_visible_tl_post_panel':
+                document.getElementById('opd_new_client_visible_tl_post_panel').checked = settings_data_obj[key];
+                break;
             case 'check_update':
                 document.getElementById('opd_check_update').checked = settings_data_obj[key];
                 break;
@@ -31,6 +40,10 @@ window.addEventListener("load", async function(){
                 break;
         }
     })
+
+    //新クライアント対応の設定を適用する
+    syncNewClientOption();
+
     document.getElementById('opd_color_mode').addEventListener("change", async function(){
         opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"color_mode", value:Number(this.value)}])
     });
@@ -48,6 +61,18 @@ window.addEventListener("load", async function(){
     });
     document.getElementById('opd_remove_share_tracker').addEventListener("change", async function(){
         opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"is_remove_share_tracker", value:this.checked}])
+    });
+    document.getElementById('opd_old_client_tl_visible_post_panel').addEventListener("change", async function(){
+        opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"old_client_tl_visible_post_panel", value:this.checked}])
+    });
+    document.getElementById('opd_new_client_disable_mobile_ui').addEventListener("change", async function(){
+        await opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"new_client_disable_mobile_ui", value:this.checked}]);
+        if(syncNewClientOption()){
+            opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"new_client_visible_tl_post_panel", value:false}]);
+        }
+    });
+    document.getElementById('opd_new_client_visible_tl_post_panel').addEventListener("change", async function(){
+        opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"new_client_visible_tl_post_panel", value:this.checked}])
     });
     document.getElementById('opd_check_update').addEventListener("change", async function(){
         opd_system.opd_set_data_store('opd_system_settings', [{setting_name:"check_update", value:this.checked}])
@@ -90,6 +115,18 @@ document.addEventListener('click', (event) => {
         }
     }
 });
+
+//「モバイルUI無効化」が無効なら、投稿欄表示を無効化してチェックを外す
+function syncNewClientOption(){
+    const parent = document.getElementById('opd_new_client_disable_mobile_ui');
+    const child = document.getElementById('opd_new_client_visible_tl_post_panel');
+    child.disabled = !parent.checked;
+    if(!parent.checked && child.checked){
+        child.checked = false;
+        return true;
+    }
+    return false;
+}
 
 /* CSSサニタイズ処理 */
 
